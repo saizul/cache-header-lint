@@ -180,3 +180,15 @@ def test_cdn_cache_control_info():
         "cdn-cache-control: max-age=600",
     )
     assert "cdn-override" in codes(raw)
+
+
+def test_cdn_status():
+    raw = hdr(
+        "content-type: image/png",
+        "cache-control: public, max-age=31536000, immutable",
+        "cf-cache-status: DYNAMIC",
+    )
+    c = codes(raw, url="https://e.com/a.1a2b3c4d.png")
+    assert "cdn-status" in c and "asset-not-edge-cached" in c
+    hit = hdr("content-type: text/html", "cache-control: no-cache", "etag: x", "x-cache: HIT")
+    assert codes(hit) == ["cdn-status"]

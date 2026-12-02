@@ -272,6 +272,17 @@ def lint(raw_headers: str, url: str | None = None, kind: str | None = None) -> R
         add(
             Finding("no-validator", "warning", "short-lived response without ETag or Last-Modified")
         )
+    cdn = (first.get("cf-cache-status") or first.get("x-cache") or "").upper()
+    if cdn:
+        res.findings.append(Finding("cdn-status", "info", f"CDN cache status: {cdn}"))
+        if k == "asset" and any(s in cdn for s in ("DYNAMIC", "BYPASS")):
+            add(
+                Finding(
+                    "asset-not-edge-cached",
+                    "warning",
+                    f"static asset not cached at the edge ({cdn})",
+                )
+            )
     age = _int(first.get("age"))
     limit = s_maxage if s_maxage is not None else max_age
     if age is not None and limit is not None and age > limit:

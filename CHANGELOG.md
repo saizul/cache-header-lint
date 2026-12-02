@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Reports `cf-cache-status` / `X-Cache` and warns when a static asset is not cached at the edge
 - `stale-while-revalidate` checks and notes for `CDN-Cache-Control` / `Surrogate-Control`
 
 ## [0.1.0] - 2026-12-02
