@@ -158,6 +158,26 @@ def lint(raw_headers: str, url: str | None = None, kind: str | None = None) -> R
                 "shared-cache-cookie", "error", "response sets a cookie but allows shared caching"
             )
         )
+    swr = _int(cc.get("stale-while-revalidate"))
+    if "stale-while-revalidate" in cc and swr is None:
+        add(Finding("bad-swr", "error", "stale-while-revalidate needs a number of seconds"))
+    elif swr is not None and max_age is None and s_maxage is None:
+        add(
+            Finding(
+                "swr-without-max-age",
+                "warning",
+                "stale-while-revalidate has no effect without max-age",
+            )
+        )
+    for cdn_h in ("cdn-cache-control", "surrogate-control"):
+        if cdn_h in h:
+            add(
+                Finding(
+                    "cdn-override",
+                    "info",
+                    f"{cdn_h} is set; the CDN uses it instead of Cache-Control",
+                )
+            )
     if "immutable" in cc and not max_age:
         add(
             Finding(

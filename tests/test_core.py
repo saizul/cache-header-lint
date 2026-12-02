@@ -160,3 +160,23 @@ def test_stale_age():
 def test_result_dict():
     d = lint(hdr("cache-control: no-store, max-age=5")).as_dict()
     assert d["errors"] == 1 and d["cache_control"]["no-store"] is None
+
+
+def test_stale_while_revalidate():
+    assert "swr-without-max-age" in codes(
+        hdr("cache-control: stale-while-revalidate=60", "etag: x")
+    )
+    assert "bad-swr" in codes(hdr("cache-control: max-age=60, stale-while-revalidate", "etag: x"))
+    assert "swr-without-max-age" not in codes(
+        hdr("cache-control: max-age=60, stale-while-revalidate=30", "etag: x")
+    )
+
+
+def test_cdn_cache_control_info():
+    raw = hdr(
+        "content-type: text/html",
+        "cache-control: no-cache",
+        "etag: x",
+        "cdn-cache-control: max-age=600",
+    )
+    assert "cdn-override" in codes(raw)
