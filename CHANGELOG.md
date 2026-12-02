@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `stale-while-revalidate` checks and notes for `CDN-Cache-Control` / `Surrogate-Control`
+
 ## [0.1.0] - 2026-12-02
 
 ### Added
